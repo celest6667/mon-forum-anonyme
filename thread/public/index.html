@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon forum anonyme · Lire le forum</title>
+</head>
+<body>
+  <h1>Mon forum anonyme</h1>
+  <p>Lire le forum : bientôt disponible.</p>
+  <p id="etat-api">Vérification de l'API...</p>
+  <script>
+    fetch("/api/sante")
+      .then((reponse) => reponse.json())
+      .then((donnees) => {
+        document.getElementById("etat-api").textContent =
+          donnees.api === "ok" ? "L'API répond." : donnees.erreur;
+      })
+      .catch(() => {
+        document.getElementById("etat-api").textContent = "Le forum ne répond pas.";
+      });
+  </script>
+</body>
+</html>

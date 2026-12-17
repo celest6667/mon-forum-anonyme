@@ -32,9 +32,45 @@ services:
       db:
         condition: service_healthy
     networks:
+      - interne
       - base
 
+  # Thread : affiche les messages sur le port 80, relais vers l'API
+  thread:
+    build: ./thread
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+    environment:
+      API_URL: http://api:3000
+    depends_on:
+      - api
+    networks:
+      - public
+      - interne
+
+  # Sender : écrit les messages sur le port 8080, relais vers l'API
+  sender:
+    build: ./sender
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      API_URL: http://api:3000
+    depends_on:
+      - api
+    networks:
+      - public
+      - interne
+
 networks:
+  # Couloir public : le seul ouvert vers l'ordinateur (ports 80 et 8080)
+  public:
+
+  # Couloir interne entre Thread, Sender et l'API, coupé d'Internet
+  interne:
+    internal: true
+
   # Couloir privé entre l'API et la base, coupé d'Internet
   base:
     internal: true
