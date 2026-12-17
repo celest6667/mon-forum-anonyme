@@ -1,0 +1,210 @@
+/* Style commun du forum (identique dans Thread et Sender) */
+
+:root {
+  --fond: #f4f4f6;
+  --carte: #ffffff;
+  --texte: #1f2328;
+  --texte-doux: #6b7280;
+  --bordure: #d0d7de;
+  --accent: #4f46e5;
+  --accent-fonce: #4338ca;
+  --succes-fond: #e6f4ea;
+  --succes-texte: #1e6b34;
+  --erreur-fond: #fdecea;
+  --erreur-texte: #a32020;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* En-tête avec le nom du forum et les liens entre les deux pages */
+header {
+  background: var(--carte);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.entete {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+nav a {
+  margin-left: 16px;
+  color: var(--texte-doux);
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a.actif {
+  color: var(--accent);
+}
+
+nav a.actif {
+  font-weight: 600;
+}
+
+main {
+  max-width: 680px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 20px;
+}
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+/* Formulaire */
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.champ {
+  margin-bottom: 18px;
+}
+
+.compteur {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  margin-top: 4px;
+}
+
+.compteur.trop {
+  color: var(--erreur-texte);
+  font-weight: 600;
+}
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-fonce);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Bandeaux de succès et d'erreur */
+.bandeau {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.bandeau a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.bandeau.succes {
+  background: var(--succes-fond);
+  color: var(--succes-texte);
+}
+
+.bandeau.erreur {
+  background: var(--erreur-fond);
+  color: var(--erreur-texte);
+}
+
+.cache {
+  display: none;
+}
+
+/* Liste des messages (Thread) */
+.message {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+
+.message-entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.message-pseudo {
+  font-weight: 700;
+}
+
+.message-date {
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.message-texte {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vide {
+  text-align: center;
+  color: var(--texte-doux);
+  padding: 40px 24px;
+}

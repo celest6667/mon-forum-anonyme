@@ -2,22 +2,42 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Mon forum anonyme · Écrire un message</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écrire un message · Mon forum anonyme</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Mon forum anonyme</h1>
-  <p>Écrire un message : bientôt disponible.</p>
-  <p id="etat-api">Vérification de l'API...</p>
-  <script>
-    fetch("/api/sante")
-      .then((reponse) => reponse.json())
-      .then((donnees) => {
-        document.getElementById("etat-api").textContent =
-          donnees.api === "ok" ? "L'API répond." : donnees.erreur;
-      })
-      .catch(() => {
-        document.getElementById("etat-api").textContent = "Le forum ne répond pas.";
-      });
-  </script>
+  <header>
+    <div class="entete">
+      <span class="logo">Mon forum anonyme</span>
+      <nav>
+        <a id="lien-lire" href="http://localhost/">Lire le forum</a>
+        <a class="actif" href="/">Écrire</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Écrire un message</h1>
+
+    <div id="bandeau" class="bandeau cache"></div>
+
+    <form id="formulaire" class="carte" novalidate>
+      <div class="champ">
+        <label for="pseudo">Pseudo</label>
+        <input id="pseudo" name="pseudo" type="text" autocomplete="off" placeholder="Ex. : Léo">
+      </div>
+
+      <div class="champ">
+        <label for="texte">Message</label>
+        <textarea id="texte" name="texte" placeholder="Ton message..."></textarea>
+        <div id="compteur" class="compteur">0 / 500</div>
+      </div>
+
+      <button id="envoyer" type="submit">Envoyer</button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>
