@@ -41,10 +41,28 @@ function creerMessage(message) {
   return carte;
 }
 
+// Forum vide : une invitation à écrire le premier message
+function creerInvitation() {
+  const vide = document.createElement("div");
+  vide.className = "carte vide";
+
+  const lien = document.createElement("a");
+  lien.href = document.getElementById("lien-ecrire").href;
+  lien.textContent = "Sois le premier à écrire !";
+
+  vide.append("Aucun message pour l'instant. ", lien);
+  return vide;
+}
+
 async function chargerMessages() {
   const reponse = await fetch("/api/messages");
   const donnees = await reponse.json();
-  zoneMessages.replaceChildren(...donnees.messages.map(creerMessage));
+
+  if (donnees.messages.length === 0) {
+    zoneMessages.replaceChildren(creerInvitation());
+  } else {
+    zoneMessages.replaceChildren(...donnees.messages.map(creerMessage));
+  }
 }
 
 chargerMessages();

@@ -208,3 +208,8 @@ button:disabled {
   color: var(--texte-doux);
   padding: 40px 24px;
 }
+
+.vide a {
+  color: var(--accent);
+  font-weight: 600;
+}
