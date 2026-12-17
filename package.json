@@ -4,7 +4,9 @@
   "private": true,
   "description": "Forum anonyme conteneurisé avec Docker Compose (API, DB, Thread, Sender)",
   "scripts": {
-    "commit": "cz"
+    "commit": "cz",
+    "demo": "docker compose exec -T db sh -c 'psql -q -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"' < db/demo.sql",
+    "reset": "docker compose exec -T db sh -c 'psql -q -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"' < db/reset.sql"
   },
   "config": {
     "commitizen": {
