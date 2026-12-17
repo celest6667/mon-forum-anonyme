@@ -23,6 +23,25 @@ const champPseudo = document.getElementById("pseudo");
 const bouton = document.getElementById("envoyer");
 const bandeau = document.getElementById("bandeau");
 
+// Le navigateur garde ses pseudos réservés et leur clé secrète
+// (ex. { "léo": "a3f9..." }), ainsi que le dernier pseudo utilisé.
+function lireCles() {
+  try {
+    return JSON.parse(localStorage.getItem("forum-cles")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function enregistrerCle(pseudo, cle) {
+  const cles = lireCles();
+  cles[pseudo.toLowerCase()] = cle;
+  localStorage.setItem("forum-cles", JSON.stringify(cles));
+}
+
+// On préremplit le pseudo utilisé la dernière fois
+champPseudo.value = localStorage.getItem("forum-pseudo") || "";
+
 // Affiche un bandeau vert (succès) ou rouge (erreur)
 function afficherBandeau(type, contenu) {
   bandeau.className = `bandeau ${type}`;
@@ -42,7 +61,11 @@ formulaire.addEventListener("submit", async (evenement) => {
     const reponse = await fetch("/api/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pseudo: champPseudo.value, texte: champTexte.value }),
+      body: JSON.stringify({
+        pseudo: champPseudo.value,
+        texte: champTexte.value,
+        cle: lireCles()[champPseudo.value.trim().toLowerCase()],
+      }),
     });
     const donnees = await reponse.json();
 
@@ -50,6 +73,12 @@ formulaire.addEventListener("submit", async (evenement) => {
       afficherBandeau("erreur", [donnees.erreur]);
       return;
     }
+
+    // Première utilisation du pseudo : on garde la clé qui le réserve
+    if (donnees.cle) {
+      enregistrerCle(donnees.message.pseudo, donnees.cle);
+    }
+    localStorage.setItem("forum-pseudo", donnees.message.pseudo);
 
     // Succès : bandeau vert, lien vers le forum, et on vide le message
     const lien = document.createElement("a");

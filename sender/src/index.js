@@ -32,4 +32,9 @@ app.post("/api/messages", (req, res) =>
   })
 );
 
+// Requête mal formée (JSON cassé...) : réponse claire au lieu d'une page d'erreur
+app.use((erreur, req, res, next) => {
+  res.status(400).json({ erreur: "Requête invalide" });
+});
+
 app.listen(PORT, () => console.log(`Sender prêt sur le port ${PORT}`));

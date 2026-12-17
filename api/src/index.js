@@ -1,4 +1,5 @@
 // API du forum : gère la création et la lecture des messages
+const crypto = require("crypto");
 const express = require("express");
 const { pool, creerTables, attendreLaBase } = require("./db");
 
@@ -6,6 +7,17 @@ const app = express();
 app.use(express.json());
 
 const PORT = 3000;
+
+// On ne garde jamais la clé en clair dans la base, seulement son empreinte
+function empreinte(cle) {
+  return crypto.createHash("sha256").update(cle).digest("hex");
+}
+
+// Vérifie que la clé envoyée par le navigateur correspond à celle du pseudo
+function cleValide(cle, cleHash) {
+  if (typeof cle !== "string" || cle.length === 0) return false;
+  return crypto.timingSafeEqual(Buffer.from(empreinte(cle)), Buffer.from(cleHash));
+}
 
 // Vérifie que l'API tourne et qu'elle joint la base
 app.get("/sante", async (req, res) => {
@@ -18,30 +30,61 @@ app.get("/sante", async (req, res) => {
 });
 
 // Publie un message
+// Le pseudo est réservé au premier navigateur qui l'utilise : il reçoit une clé secrète
+// qu'il devra renvoyer à chaque message.
 app.post("/messages", async (req, res) => {
-  const pseudo = String(req.body?.pseudo ?? "").trim();
-  const texte = String(req.body?.texte ?? "").trim();
+  const pseudo = typeof req.body?.pseudo === "string" ? req.body.pseudo.trim() : "";
+  const texte = typeof req.body?.texte === "string" ? req.body.texte.trim() : "";
+  const cle = req.body?.cle;
+
+  if (pseudo.length < 3 || pseudo.length > 20) {
+    return res.status(400).json({ erreur: "Ton pseudo doit faire entre 3 et 20 caractères" });
+  }
 
   try {
-    // On retrouve le pseudo (sans tenir compte des majuscules), ou on le crée
-    let resultat = await pool.query("SELECT id, pseudo FROM pseudos WHERE LOWER(pseudo) = LOWER($1)", [pseudo]);
+    let nouvelleCle = null;
+
+    // On cherche le pseudo, sans tenir compte des majuscules ("Léo" = "léo")
+    let resultat = await pool.query(
+      "SELECT id, pseudo, cle_hash FROM pseudos WHERE LOWER(pseudo) = LOWER($1)",
+      [pseudo]
+    );
+
     if (resultat.rows.length === 0) {
+      // Pseudo libre : on le réserve pour ce navigateur
+      nouvelleCle = crypto.randomBytes(32).toString("hex");
       resultat = await pool.query(
         "INSERT INTO pseudos (pseudo, cle_hash) VALUES ($1, $2) RETURNING id, pseudo",
-        [pseudo, "".padEnd(64, "0")]
+        [pseudo, empreinte(nouvelleCle)]
       );
+    } else if (!cleValide(cle, resultat.rows[0].cle_hash)) {
+      // Pseudo déjà réservé par un autre navigateur
+      return res.status(409).json({ erreur: "Ce pseudo est déjà pris, choisis-en un autre" });
     }
-    const auteur = resultat.rows[0];
 
+    const auteur = resultat.rows[0];
     const message = await pool.query(
       "INSERT INTO messages (pseudo_id, texte) VALUES ($1, $2) RETURNING id, texte, cree_le",
       [auteur.id, texte]
     );
-    res.status(201).json({ message: { ...message.rows[0], pseudo: auteur.pseudo } });
+
+    res.status(201).json({
+      message: { ...message.rows[0], pseudo: auteur.pseudo },
+      cle: nouvelleCle, // envoyée une seule fois, à la réservation
+    });
   } catch (erreur) {
+    // Deux personnes réservent le même pseudo au même instant
+    if (erreur.code === "23505") {
+      return res.status(409).json({ erreur: "Ce pseudo est déjà pris, choisis-en un autre" });
+    }
     console.error(erreur.message);
     res.status(500).json({ erreur: "Le message n'a pas pu être enregistré" });
   }
+});
+
+// Requête mal formée (JSON cassé...) : réponse claire au lieu d'une page d'erreur
+app.use((erreur, req, res, next) => {
+  res.status(400).json({ erreur: "Requête invalide" });
 });
 
 async function demarrer() {
