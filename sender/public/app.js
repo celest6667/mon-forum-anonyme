@@ -55,6 +55,23 @@ function cacherBandeau() {
 formulaire.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
   cacherBandeau();
+
+  // Vérifications rapides avant l'envoi (l'API les refait de son côté)
+  const pseudo = champPseudo.value.trim();
+  const texte = champTexte.value.trim();
+  if (pseudo.length < 3 || pseudo.length > 20) {
+    afficherBandeau("erreur", ["Ton pseudo doit faire entre 3 et 20 caractères"]);
+    return;
+  }
+  if (texte.length === 0) {
+    afficherBandeau("erreur", ["Écris quelque chose avant d'envoyer"]);
+    return;
+  }
+  if (texte.length > LIMITE) {
+    afficherBandeau("erreur", [`Ton message dépasse ${LIMITE} caractères`]);
+    return;
+  }
+
   bouton.disabled = true;
 
   try {

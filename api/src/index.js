@@ -40,6 +40,12 @@ app.post("/messages", async (req, res) => {
   if (pseudo.length < 3 || pseudo.length > 20) {
     return res.status(400).json({ erreur: "Ton pseudo doit faire entre 3 et 20 caractères" });
   }
+  if (texte.length === 0) {
+    return res.status(400).json({ erreur: "Écris quelque chose avant d'envoyer" });
+  }
+  if (texte.length > 500) {
+    return res.status(400).json({ erreur: "Ton message dépasse 500 caractères" });
+  }
 
   try {
     let nouvelleCle = null;
