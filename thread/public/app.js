@@ -54,9 +54,16 @@ function creerInvitation() {
   return vide;
 }
 
+// On garde la dernière liste reçue pour ne redessiner la page que si elle a changé
+let derniereListe = null;
+
 async function chargerMessages() {
   const reponse = await fetch("/api/messages");
   const donnees = await reponse.json();
+
+  const liste = JSON.stringify(donnees.messages);
+  if (liste === derniereListe) return;
+  derniereListe = liste;
 
   if (donnees.messages.length === 0) {
     zoneMessages.replaceChildren(creerInvitation());
@@ -65,4 +72,6 @@ async function chargerMessages() {
   }
 }
 
+// Premier chargement, puis mise à jour automatique toutes les 5 secondes
 chargerMessages();
+setInterval(chargerMessages, 5000);
