@@ -58,8 +58,19 @@ function creerInvitation() {
 let derniereListe = null;
 
 async function chargerMessages() {
-  const reponse = await fetch("/api/messages");
-  const donnees = await reponse.json();
+  let donnees;
+  try {
+    const reponse = await fetch("/api/messages");
+    donnees = await reponse.json();
+    if (!reponse.ok) throw new Error(donnees.erreur);
+  } catch (erreur) {
+    // L'API ne répond pas : on prévient, on garde les messages déjà affichés,
+    // et on réessaie tout seul au prochain tour (5 secondes)
+    bandeau.textContent = "Le forum ne répond pas, nouvelle tentative dans quelques secondes...";
+    bandeau.classList.remove("cache");
+    return;
+  }
+  bandeau.classList.add("cache");
 
   const liste = JSON.stringify(donnees.messages);
   if (liste === derniereListe) return;
