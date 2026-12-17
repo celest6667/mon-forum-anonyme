@@ -24,4 +24,12 @@ async function relayer(res, chemin, options = {}) {
 
 app.get("/api/sante", (req, res) => relayer(res, "/sante"));
 
+app.post("/api/messages", (req, res) =>
+  relayer(res, "/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req.body ?? {}),
+  })
+);
+
 app.listen(PORT, () => console.log(`Sender prêt sur le port ${PORT}`));

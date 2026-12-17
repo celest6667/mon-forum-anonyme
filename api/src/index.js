@@ -17,6 +17,33 @@ app.get("/sante", async (req, res) => {
   }
 });
 
+// Publie un message
+app.post("/messages", async (req, res) => {
+  const pseudo = String(req.body?.pseudo ?? "").trim();
+  const texte = String(req.body?.texte ?? "").trim();
+
+  try {
+    // On retrouve le pseudo (sans tenir compte des majuscules), ou on le crée
+    let resultat = await pool.query("SELECT id, pseudo FROM pseudos WHERE LOWER(pseudo) = LOWER($1)", [pseudo]);
+    if (resultat.rows.length === 0) {
+      resultat = await pool.query(
+        "INSERT INTO pseudos (pseudo, cle_hash) VALUES ($1, $2) RETURNING id, pseudo",
+        [pseudo, "".padEnd(64, "0")]
+      );
+    }
+    const auteur = resultat.rows[0];
+
+    const message = await pool.query(
+      "INSERT INTO messages (pseudo_id, texte) VALUES ($1, $2) RETURNING id, texte, cree_le",
+      [auteur.id, texte]
+    );
+    res.status(201).json({ message: { ...message.rows[0], pseudo: auteur.pseudo } });
+  } catch (erreur) {
+    console.error(erreur.message);
+    res.status(500).json({ erreur: "Le message n'a pas pu être enregistré" });
+  }
+});
+
 async function demarrer() {
   await attendreLaBase();
   await creerTables();
