@@ -29,6 +29,23 @@ app.get("/sante", async (req, res) => {
   }
 });
 
+// Renvoie les 50 derniers messages, les plus récents en premier
+app.get("/messages", async (req, res) => {
+  try {
+    const resultat = await pool.query(`
+      SELECT m.id, p.pseudo, m.texte, m.cree_le
+      FROM messages m
+      JOIN pseudos p ON p.id = m.pseudo_id
+      ORDER BY m.cree_le DESC, m.id DESC
+      LIMIT 50
+    `);
+    res.json({ messages: resultat.rows });
+  } catch (erreur) {
+    console.error(erreur.message);
+    res.status(503).json({ erreur: "Le forum ne répond pas" });
+  }
+});
+
 // Publie un message
 // Le pseudo est réservé au premier navigateur qui l'utilise : il reçoit une clé secrète
 // qu'il devra renvoyer à chaque message.

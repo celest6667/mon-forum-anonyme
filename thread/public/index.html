@@ -2,22 +2,29 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Mon forum anonyme · Lire le forum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lire le forum · Mon forum anonyme</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Mon forum anonyme</h1>
-  <p>Lire le forum : bientôt disponible.</p>
-  <p id="etat-api">Vérification de l'API...</p>
-  <script>
-    fetch("/api/sante")
-      .then((reponse) => reponse.json())
-      .then((donnees) => {
-        document.getElementById("etat-api").textContent =
-          donnees.api === "ok" ? "L'API répond." : donnees.erreur;
-      })
-      .catch(() => {
-        document.getElementById("etat-api").textContent = "Le forum ne répond pas.";
-      });
-  </script>
+  <header>
+    <div class="entete">
+      <span class="logo">Mon forum anonyme</span>
+      <nav>
+        <a class="actif" href="/">Lire le forum</a>
+        <a id="lien-ecrire" href="http://localhost:8080/">Écrire</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Les derniers messages</h1>
+
+    <div id="bandeau" class="bandeau erreur cache"></div>
+
+    <div id="messages"></div>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>

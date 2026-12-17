@@ -21,5 +21,6 @@ async function relayer(res, chemin) {
 }
 
 app.get("/api/sante", (req, res) => relayer(res, "/sante"));
+app.get("/api/messages", (req, res) => relayer(res, "/messages"));
 
 app.listen(PORT, () => console.log(`Thread prêt sur le port ${PORT}`));

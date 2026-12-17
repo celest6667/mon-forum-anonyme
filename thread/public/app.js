@@ -1,0 +1,50 @@
+// Page de lecture : affiche les 50 derniers messages
+
+const zoneMessages = document.getElementById("messages");
+const bandeau = document.getElementById("bandeau");
+
+// Le lien "Écrire" pointe vers le port 8080 de la même machine
+document.getElementById("lien-ecrire").href = `${location.protocol}//${location.hostname}:8080/`;
+
+// Date au format "17/12 à 14:32"
+function formaterDate(dateIso) {
+  const date = new Date(dateIso);
+  const jour = date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+  const heure = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return `${jour} à ${heure}`;
+}
+
+// Crée la carte d'un message. On utilise textContent : si quelqu'un écrit du code
+// (<script>...), il s'affiche comme du simple texte et ne s'exécute jamais.
+function creerMessage(message) {
+  const carte = document.createElement("article");
+  carte.className = "message";
+
+  const entete = document.createElement("div");
+  entete.className = "message-entete";
+
+  const pseudo = document.createElement("span");
+  pseudo.className = "message-pseudo";
+  pseudo.textContent = message.pseudo;
+
+  const date = document.createElement("time");
+  date.className = "message-date";
+  date.dateTime = message.cree_le;
+  date.textContent = formaterDate(message.cree_le);
+
+  const texte = document.createElement("p");
+  texte.className = "message-texte";
+  texte.textContent = message.texte;
+
+  entete.append(pseudo, date);
+  carte.append(entete, texte);
+  return carte;
+}
+
+async function chargerMessages() {
+  const reponse = await fetch("/api/messages");
+  const donnees = await reponse.json();
+  zoneMessages.replaceChildren(...donnees.messages.map(creerMessage));
+}
+
+chargerMessages();
