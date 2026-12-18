@@ -1,6 +1,3 @@
-# Environnement de développement (chargé automatiquement par "docker compose up")
-# Le code est branché dans les conteneurs : chaque service redémarre tout seul
-# quand on enregistre un fichier, sans reconstruire l'image.
 services:
   api:
     command: ["node", "--watch", "src/index.js"]

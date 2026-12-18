@@ -1,7 +1,6 @@
 name: mon-forum-anonyme
 
 services:
-  # Base de données : seule l'API pourra l'atteindre (couloir "base")
   db:
     image: postgres:18
     restart: unless-stopped
@@ -19,7 +18,6 @@ services:
       timeout: 3s
       retries: 10
 
-  # API : gère les messages, seule à parler à la base. Aucun port ouvert vers l'extérieur.
   api:
     build: ./api
     restart: unless-stopped
@@ -35,7 +33,6 @@ services:
       - interne
       - base
 
-  # Thread : affiche les messages sur le port 80, relais vers l'API
   thread:
     build: ./thread
     restart: unless-stopped
@@ -49,7 +46,6 @@ services:
       - public
       - interne
 
-  # Sender : écrit les messages sur le port 8080, relais vers l'API
   sender:
     build: ./sender
     restart: unless-stopped
@@ -64,17 +60,13 @@ services:
       - interne
 
 networks:
-  # Couloir public : le seul ouvert vers l'ordinateur (ports 80 et 8080)
   public:
 
-  # Couloir interne entre Thread, Sender et l'API, coupé d'Internet
   interne:
     internal: true
 
-  # Couloir privé entre l'API et la base, coupé d'Internet
   base:
     internal: true
 
 volumes:
-  # Les messages et les pseudos survivent aux redémarrages
   db-data:

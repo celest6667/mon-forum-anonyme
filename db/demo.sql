@@ -1,5 +1,3 @@
--- Remet le forum à zéro puis le remplit de faux messages pour la démo.
--- Les pseudos de démo ont une clé inconnue : personne ne peut écrire à leur place.
 TRUNCATE messages, pseudos RESTART IDENTITY;
 
 INSERT INTO pseudos (pseudo, cle_hash) VALUES

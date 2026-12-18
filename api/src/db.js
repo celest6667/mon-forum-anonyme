@@ -1,7 +1,5 @@
-// Connexion à la base PostgreSQL et création des tables
 const { Pool } = require("pg");
 
-// Les informations de connexion viennent des variables d'environnement (fichier .env)
 const pool = new Pool({
   host: process.env.DB_HOST,
   user: process.env.POSTGRES_USER,
@@ -9,12 +7,10 @@ const pool = new Pool({
   database: process.env.POSTGRES_DB,
 });
 
-// Si la base s'arrête, on le signale sans faire planter l'API
 pool.on("error", (erreur) => {
   console.error("Connexion à la base perdue :", erreur.message);
 });
 
-// Crée les tables si elles n'existent pas encore
 async function creerTables() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS pseudos (
@@ -24,7 +20,6 @@ async function creerTables() {
       cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
-    -- "Léo" et "léo" comptent comme le même pseudo
     CREATE UNIQUE INDEX IF NOT EXISTS pseudos_unique ON pseudos (LOWER(pseudo));
 
     CREATE TABLE IF NOT EXISTS messages (
@@ -36,7 +31,6 @@ async function creerTables() {
   `);
 }
 
-// Attend que la base soit prête (utile au premier démarrage)
 async function attendreLaBase() {
   for (let essai = 1; essai <= 30; essai++) {
     try {

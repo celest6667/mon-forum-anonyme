@@ -1,5 +1,3 @@
-// Sender : permet d'écrire des messages sur le forum.
-// Le navigateur ne peut pas joindre l'API (coupée d'Internet) : ce serveur sert de relais.
 const path = require("path");
 const express = require("express");
 
@@ -9,10 +7,8 @@ const API_URL = process.env.API_URL || "http://api:3000";
 
 app.use(express.json());
 
-// La page et ses fichiers (HTML, CSS, JavaScript)
 app.use(express.static(path.join(__dirname, "..", "public")));
 
-// Relais : transmet la demande à l'API et renvoie sa réponse
 async function relayer(res, chemin, options = {}) {
   try {
     const reponse = await fetch(API_URL + chemin, { ...options, signal: AbortSignal.timeout(3000) });
@@ -32,7 +28,6 @@ app.post("/api/messages", (req, res) =>
   })
 );
 
-// Requête mal formée (JSON cassé...) : réponse claire au lieu d'une page d'erreur
 app.use((erreur, req, res, next) => {
   res.status(400).json({ erreur: "Requête invalide" });
 });

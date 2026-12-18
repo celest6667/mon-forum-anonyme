@@ -1,8 +1,5 @@
-# Dépendances
 node_modules/
 
-# Secrets (copier .env.example en .env)
 .env
 
-# Système
 .DS_Store
